@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>陈仪宣的专属</title>
+  <style>
+    :root{
+      --card-blur: 12px;
+      --bubble-shadow: 0 8px 24px rgba(25,60,100,.18);
+      --bubble-radius: 14px;
+      --stage-pad: clamp(8px,2vmin,16px);
+      --title-color: #ff6b9c;
+      --msg-font-min: 12px;
+      --msg-font-fluid: 2.0vmin;
+      --msg-font-max: 16px;
+      --msg-maxw-min: 120px;
+      --msg-maxw-fluid: 20vmin;
+      --msg-maxw-max: 220px;
+    }
+
+    html,body{
+      height:100%; margin:0; overflow:hidden;
+      font-family: "Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,Roboto,sans-serif;
+      background:
+        radial-gradient(1200px 600px at 50% 40%, rgba(255,255,255,.8), rgba(255,255,255,0) 60%),
+        radial-gradient(circle at 50% 40%, #ffeaf3 0%, #ffd6e8 70%, #ffc4df 100%);
+      color:#123;
+    }
+
+    .stage{ position:relative; width:100%; height:100%; padding:var(--stage-pad); }
+
+    .center-title{
+      position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+      font-weight:800; letter-spacing:.10em;
+      font-size:clamp(16px,3.2vmin,22px);
+      color:var(--title-color);
+      text-shadow:0 2px 10px rgba(255,107,156,.2);
+      opacity:0; pointer-events:none;
+      animation:titleIn 1.2s ease .8s both;
+      user-select:none;
+    }
+    @keyframes titleIn{
+      from{opacity:0; transform:translate(-50%,-55%);}
+      to  {opacity:.95; transform:translate(-50%,-50%);}
+    }
+
+    .msg{
+      position:absolute; left:50%; top:50%;
+      padding:8px 12px; border-radius:var(--bubble-radius);
+      color:#123; font-weight:600;
+      font-size:clamp(var(--msg-font-min), var(--msg-font-fluid), var(--msg-font-max));
+      line-height:1.35;
+      max-width: clamp(var(--msg-maxw-min), var(--msg-maxw-fluid), var(--msg-maxw-max));
+      white-space: normal;
+      word-break: break-word;
+      hyphens: auto;
+      opacity:0; transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(.74) rotate(var(--rot));
+      animation: flight var(--dur) cubic-bezier(.25,.7,.3,1) var(--delay) both;
+      box-shadow: var(--bubble-shadow);
+      will-change: transform, opacity;
+      background: var(--bg);
+      border: 1px solid rgba(255,255,255,.55);
+    }
+    .msg .text{ position:relative; z-index:1; }
+
+    .msg::before,.msg::after{
+      content:''; position:absolute; left:50%; top:0;
+      background:inherit; border-radius:50px 50px 0 0;
+      width:18px; height:28px; opacity:0; transition:opacity .28s ease;
+      transform-origin:0 100%; transform:rotate(-45deg); z-index:0;
+      filter: saturate(110%);
+    }
+    .msg::after{ left:0; transform-origin:100% 100%; transform:rotate(45deg); }
+    .msg.heart-mode{ color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.12); border-color:transparent; }
+    .msg.heart-mode::before,.msg.heart-mode::after{ opacity:1; }
+
+    @keyframes flight{
+      0%{
+        opacity:0;
+        transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(.74) rotate(var(--rot));
+      }
+      18%{ opacity:1; }
+      45%{
+        transform:translate(-50%,-50%)
+                 translate(calc(var(--dx)*.2),calc(var(--dy)*.2))
+                 scale(1.03);
+      }
+      70%{
+        transform:translate(-50%,-50%)
+                 translate(calc(var(--dx)*1.15),calc(var(--dy)*1.15))
+                 scale(.92) rotate(var(--rot));
+      }
+      88%{
+        transform:translate(-50%,-50%)
+                 translate(calc(var(--heart-x)*.6),calc(var(--heart-y)*.6))
+                 scale(.9) rotate(var(--heart-rot));
+      }
+      100%{
+        opacity:1;
+        transform:translate(-50%,-50%)
+                 translate(var(--heart-x),var(--heart-y))
+                 scale(.98) rotate(var(--heart-rot));
+      }
+    }
+
+    .msg.locked{
+      animation:none;
+      opacity:1;
+      transform:translate(-50%,-50%) translate(var(--heart-x),var(--heart-y)) scale(.98) rotate(var(--heart-rot));
+    }
+    .msg.locked.pulse{ animation:pulse 2.2s ease-in-out 1; }
+
+    @keyframes pulse{
+      0%,100%{
+        transform:translate(-50%,-50%) translate(var(--heart-x),var(--heart-y)) scale(.98);
+      }
+      50%{
+        transform:translate(-50%,-50%) translate(var(--heart-x),var(--heart-y)) scale(1.06);
+      }
+    }
+
+    .msg.burst{ animation: burst 1.2s cubic-bezier(.17,.6,.2,1) forwards; }
+    @keyframes burst{
+      0%{
+        opacity:1;
+        transform:translate(-50%,-50%) translate(var(--heart-x),var(--heart-y)) scale(.98);
+        filter:blur(0);
+      }
+      70%{
+        opacity:.9;
+        transform:translate(-50%,-50%)
+                 translate(calc(var(--heart-x) + var(--bx)*0.68),
+                           calc(var(--heart-y) + var(--by)*0.68))
+                 scale(.9) rotate(var(--rot));
+        filter:blur(.3px);
+      }
+      100%{
+        opacity:0;
+        transform:translate(-50%,-50%)
+                 translate(calc(var(--heart-x) + var(--bx)),
+                           calc(var(--heart-y) + var(--by)))
+                 scale(.76) rotate(var(--rot));
+        filter:blur(1px);
+      }
+    }
+
+    .controls{
+      position:absolute; right:16px; bottom:16px; display:flex; gap:10px; align-items:center; z-index:2;
+    }
+    .btn{
+      padding:9px 12px; border:none; border-radius:12px; cursor:pointer; font-weight:700;
+      background:rgba(255,255,255,.7); color:#a23a5c; box-shadow:0 5px 18px rgba(0,0,0,.15);
+      backdrop-filter: blur(8px);
+    }
+    .btn:active{ transform: translateY(1px); }
+
+    /* 开场签收层 */
+    .gate{
+      position:fixed; inset:0; display:grid; place-items:center; z-index:9;
+      background:
+        radial-gradient(1000px 500px at 50% 40%, rgba(255,255,255,.9), rgba(255,255,255,.3) 60%),
+        linear-gradient(180deg, #ffeaf3, #ffd6e8);
+    }
+    .gate-card{
+      width:min(560px,92vw);
+      padding:24px 22px;
+      border-radius:20px;
+      background: rgba(255,255,255,.75);
+      backdrop-filter: blur(var(--card-blur));
+      box-shadow: 0 18px 60px rgba(220,120,160,.25);
+      text-align:center;
+    }
+    .gate-card h1{
+      margin:.2em 0 .6em;
+      font-size: clamp(18px,4.6vmin,26px);
+      color:#ff6b9c;
+    }
+    .gate-card p{
+      margin:.3em 0 1.1em;
+      color:#554055;
+      line-height:1.6;
+    }
+    .gate-actions{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .btn.primary{
+      background: linear-gradient(135deg,#ffb3cf,#ffc6da);
+      color:#732544;
+    }
+    .gate small{ display:block; margin-top:10px; color:#876; }
+
+    /* 验证弹层 */
+    .verify-mask{
+      position:fixed; inset:0; display:none; place-items:center; z-index:10;
+      background: radial-gradient(1000px 500px at 50% 40%, rgba(255,255,255,.85), rgba(255,255,255,.2) 60%);
+      backdrop-filter: blur(4px);
+    }
+    .verify-card{
+      width:min(520px,92vw);
+      padding:22px 20px;
+      border-radius:18px;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 18px 60px rgba(220,120,160,.25);
+    }
+    .verify-card h3{
+      margin:.2em 0 .6em;
+      font-size: clamp(16px,4.2vmin,22px);
+      color:#e0568a;
+      text-align:center;
+    }
+    .form-row{ display:flex; gap:10px; margin:.55em 0; align-items:center; }
+    .form-row label{ width:4.5em; color:#555; }
+    .form-row input{
+      flex:1; padding:10px 12px; border-radius:12px; border:1px solid #ffd1e4; outline:none;
+      background:#fff7fb;
+    }
+    .verify-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:.8em; }
+    .tip{ color:#876; font-size:12px; margin-top:.2em; text-align:center; }
+    .msg-err{ color:#c0362c; text-align:center; min-height:1.2em; margin-top:.4em; }
+
+    /* 失败抖动 */
+    @keyframes shake {
+      10%, 90% { transform: translateX(-1px); }
+      20%, 80% { transform: translateX(2px); }
+      30%, 50%, 70% { transform: translateX(-4px); }
+      40%, 60% { transform: translateX(4px); }
+    }
+    .shake { animation: shake .4s linear 1; }
+
+    @media (prefers-reduced-motion: reduce){
+      .msg, .msg.burst, .msg.locked.pulse, .shake { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 开场签收层（默认显示） -->
+  <section class="gate" id="gate">
+    <div class="gate-card">
+      <h1>💌 仪宣，我有些话想轻轻对你说</h1>
+      <p>仪宣点一下「请签收」，让喜欢慢慢飘成满屏的小心意。<br>通过小小的身份验证，就能解锁这片粉色心动世界～</p>
+      <div class="gate-actions">
+        <button class="btn primary" id="startBtn">请签收</button>
+      </div>
+      <small>提示：首次需要点击才能开始动画效果</small>
+    </div>
+  </section>
+
+  <!-- 验证弹层 -->
+  <div class="verify-mask" id="verifyMask" aria-hidden="true">
+    <div class="verify-card" id="verifyCard">
+      <h3>🔒 身份验证</h3>
+      <div class="form-row">
+        <label for="verifyName">名字</label>
+        <input id="verifyName" type="text" placeholder="请输入专属人名字" autocomplete="name">
+      </div>
+      <div class="form-row">
+        <label for="verifyCode">口令</label>
+        <input id="verifyCode" type="password" placeholder="请输入口令（生日）" inputmode="numeric">
+      </div>
+      <div class="msg-err" id="verifyMsg"></div>
+      <div class="verify-actions">
+        <button class="btn" id="verifyCancel">返回</button>
+        <button class="btn primary" id="verifyOk">通过验证</button>
+      </div>
+      <div class="tip">名字需匹配且口令正确才会开始～</div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="center-title" id="title">💗 喜欢你 · 仪宣</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="replay">重放</button>
+  </div>
+
+<script>
+/* ========= 文案：给喜欢的女孩 ========= */
+const tips = [
+  '嗨，看到你的那刻，心就软了','你笑起来真的把我的心偷走了','想把小小的喜欢，攒成漫天星光送给你',
+  '遇见你以后，普通的日子也会发光','想和你分享今天的月亮，还有以后每一个愿望','你是我很想靠近的温度',
+  '我对世界没什么野心，只对你有点点心动','想把喜欢讲给风听，再悄悄吹到你耳边','你走过来，春天就来了',
+  '我可以等风等雨，也可以等你回头看我一次','想成为让你安心的人','你的出现，让生活有了小鹿乱撞的背景音',
+  '你的名字，是我见过最温柔的词','想和你慢慢变好，不慌不忙刚刚好','想把所有温柔和耐心都留给你',
+  '如果你愿意，我就认真','想和你并肩，看晚霞落下去','想把你的笑装进口袋，随时翻出来看',
+  '我不确定明天，但确定喜欢你','想把余生的冒号都给你，后面慢慢写','在有你的坐标里，宇宙都变得温柔',
+  '喜欢是藏不住的，悄悄也会发光','你会不会喜欢我一下下，也可以是很久很久','我有超多心动要分给你',
+  '愿所有的不安，都被你的拥抱治愈','我想和你约定一个很长很长的未来','给我一个靠近你的理由，也给我一个一直喜欢你的机会',
+  '你的每条消息，我都反复读了好多遍','想成为你眼里闪烁的那颗星','如果你累了，我就做你的靠山',
+  '你是我心里最柔软的一页书签','想把喜欢写进每个清晨和夜晚','我会把所有耐心留给你，一直都在',
+  '你就是答案，其他都是选择题','从喜欢你开始，我学会了温柔地生活','想和你一起把平凡过成惊喜',
+  '在我眼中，你永远是第一名','我把喜欢藏进这朵小小的云里，飘到你窗前','答应我，今天也要被我的喜欢包围',
+  '你是我不想错过的风景','想把你写进歌里，轻轻唱给你听','我给你九十九分喜欢，另一分怕你骄傲',
+  '不想做你的路人，想做你身边的人','喜欢你这件小事，我想认真做一辈子','我会慢慢靠近你，直到刚好被你注意到',
+  '我带着满分诚意，向你靠近半步','如果可以，想把我的肩膀借给你','你的温柔，是我见过最动人的风',
+  '想给你一切温柔的选项','愿你心里有光，而我刚好在光里'
+];
+
+/* ========= 元素引用 ========= */
+const stage  = document.getElementById('stage');
+const title  = document.getElementById('title');
+const replay = document.getElementById('replay');
+const gate   = document.getElementById('gate');
+const startBtn = document.getElementById('startBtn');
+
+/* 验证层元素 */
+const verifyMask = document.getElementById('verifyMask');
+const verifyCard = document.getElementById('verifyCard');
+const verifyName = document.getElementById('verifyName');
+const verifyCode = document.getElementById('verifyCode');
+const verifyOk   = document.getElementById('verifyOk');
+const verifyCancel = document.getElementById('verifyCancel');
+const verifyMsg  = document.getElementById('verifyMsg');
+
+let started = false;
+let lockedCount = 0;
+let totalCurrent = 0;
+let loopTimer = null;
+
+/* ======== 身份验证配置（按需修改） ======== */
+const PASS = '051009';
+const ALLOWED_NAMES = ['陈仪宣','仪宣'];
+function normalize(s){ return (s||'').toString().trim().toLowerCase().replace(/\s+/g,''); }
+const ALLOWED_SET = new Set(ALLOWED_NAMES.map(normalize));
+let tryCount = 0;
+let lockTimerId = null;
+
+/* ========= 小工具 ========= */
+function rand(min,max){ return Math.random()*(max-min)+min; }
+function randomStyle(){
+  const arr=[
+    ['#ffd3e0','#ffe7ef'], ['#d9f4ff','#eaf7ff'],
+    ['#e3ffe7','#d6f7ff'], ['#ffe7d1','#fff3e2'],
+    ['#e9ddff','#f4eaff'], ['#dcf8ff','#e7fbff'],
+    ['#ffe4f1','#ffeef7'], ['#e6f7ff','#d9edff'],
+    ['#defcf9','#dde6ff'], ['#e8ffe6','#e6f7ff']
+  ];
+  const [c1,c2]=arr[Math.floor(Math.random()*arr.length)];
+  return { bg:`linear-gradient(135deg,${c1},${c2})` };
+}
+
+/* ========= 心形定位 ========= */
+function heartScale(){
+  const minDim = Math.min(window.innerWidth, window.innerHeight);
+  let s = Math.round(minDim * 0.020);
+  return Math.max(7, Math.min(20, s));
+}
+function centerYOffset(){
+  const portrait = window.innerHeight > window.innerWidth;
+  const minDim = Math.min(window.innerWidth, window.innerHeight);
+  return portrait ? -minDim * 0.06 : -minDim * 0.02;
+}
+function heartXY(t){
+  const s = heartScale();
+  const x = s * (16 * Math.sin(t) ** 3);
+  const y = -s * (13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t));
+  return {x: x+'px', y: (y + centerYOffset())+'px'};
+}
+
+/* ========= 方向集合（入场） ========= */
+const directions = [
+  {dx:'0vw',dy:'-80vh'},{dx:'0vw',dy:'80vh'},
+  {dx:'-80vw',dy:'0vh'},{dx:'80vw',dy:'0vh'},
+  {dx:'-70vw',dy:'-70vh'},{dx:'70vw',dy:'-70vh'},
+  {dx:'-70vw',dy:'70vh'},{dx:'70vw',dy:'70vh'},
+  {dx:'0vw',dy:'-60vh'},{dx:'0vw',dy:'60vh'},
+  {dx:'-60vw',dy:'0vh'},{dx:'60vw',dy:'0vh'}
+];
+
+/* ========= 生成单条弹幕 ========= */
+function createMsg(i,total){
+  const el = document.createElement('div');
+  el.className = 'msg';
+
+  const d = directions[Math.floor(Math.random()*directions.length)];
+  el.style.setProperty('--dx', d.dx);
+  el.style.setProperty('--dy', d.dy);
+  el.style.setProperty('--rot', rand(-55,55)+'deg');
+
+  const baseDur = rand(6.6,8.0);
+  el.style.setProperty('--dur', baseDur+'s');
+  el.style.setProperty('--delay', (i*0.10 + rand(0,0.28))+'s');
+
+  const sty = randomStyle();
+  el.style.setProperty('--bg', sty.bg);
+
+  const t = (i / total) * Math.PI * 2;
+  const {x,y} = heartXY(t);
+  el.style.setProperty('--heart-x', x);
+  el.style.setProperty('--heart-y', y);
+  el.style.setProperty('--heart-rot', rand(-14,14)+'deg');
+
+  const span = document.createElement('span');
+  span.className = 'text';
+  span.textContent = tips[Math.floor(Math.random()*tips.length)];
+  el.appendChild(span);
+
+  const delay = parseFloat(el.style.getPropertyValue('--delay'));
+  const dur   = parseFloat(el.style.getPropertyValue('--dur'));
+  const switchAt = delay + dur * 0.86;
+  const switchTimer = setTimeout(()=> el.classList.add('heart-mode'), switchAt*1000);
+
+  el.addEventListener('animationend',()=>{
+    clearTimeout(switchTimer);
+    el.classList.add('heart-mode','locked','pulse');
+    el.style.willChange = 'auto';
+
+    const spread = rand(120, 220);
+    const ang    = rand(0, Math.PI*2);
+    const bx = Math.cos(ang)*spread;
+    const by = Math.sin(ang)*spread;
+    el.style.setProperty('--bx', bx+'px');
+    el.style.setProperty('--by', by+'px');
+
+    lockedCount++;
+    if(lockedCount===totalCurrent) onAllLocked();
+  }, {once:true});
+
+  stage.appendChild(el);
+}
+
+/* ========= 终幕爆散 ========= */
+function finalBurst(){
+  stage.querySelectorAll('.msg.locked').forEach(el=>{
+    el.classList.remove('pulse');
+    const jitter = rand(0, 160);
+    setTimeout(()=> el.classList.add('burst'), jitter);
+    el.addEventListener('animationend',()=> el.remove(), {once:true});
+  });
+  title.style.opacity = 0;
+}
+
+/* ========= 播放一轮 ========= */
+function play(){
+  if(!started) return;
+  clearTimeout(loopTimer);
+  stage.querySelectorAll('.msg').forEach(n=>n.remove());
+  title.style.opacity = 0;
+
+  const minDim = Math.min(window.innerWidth, window.innerHeight);
+  let TOTAL;
+  if (minDim <= 420) TOTAL = 110;
+  else if (minDim <= 720) TOTAL = 135;
+  else TOTAL = 150;
+
+  totalCurrent = TOTAL;
+  lockedCount = 0;
+  for(let i=0;i<TOTAL;i++) createMsg(i,TOTAL);
+
+  setTimeout(()=>{ title.style.opacity = 1; }, 900);
+}
+
+/* ========= 结尾停 2 秒 + 停 5 秒循环 ========= */
+function onAllLocked(){
+  loopTimer = setTimeout(()=>{
+    finalBurst();
+    loopTimer = setTimeout(()=> play(), 5000);
+  }, 2000);
+}
+
+/* ========= 验证层逻辑 ========= */
+function openVerify(){
+  verifyMask.style.display = 'grid';
+  verifyMask.setAttribute('aria-hidden','false');
+  verifyMsg.textContent = '';
+  verifyOk.disabled = false;
+  verifyCard.classList.remove('shake');
+  setTimeout(()=> (verifyName.value ? verifyCode : verifyName).focus(), 50);
+}
+function closeVerify(){
+  verifyMask.style.display = 'none';
+  verifyMask.setAttribute('aria-hidden','true');
+}
+
+function fail(msg){
+  verifyMsg.textContent = msg || '验证失败，请检查名字与口令';
+  verifyCard.classList.remove('shake');
+  void verifyCard.offsetWidth;
+  verifyCard.classList.add('shake');
+  tryCount++;
+  if(tryCount >= 3){
+    let left = 10;
+    verifyOk.disabled = true;
+    const baseText = '多次失败，';
+    verifyMsg.textContent = `${baseText}${left}s 后可重试`;
+    clearInterval(lockTimerId);
+    lockTimerId = setInterval(()=>{
+      left--;
+      verifyMsg.textContent = `${baseText}${left}s 后可重试`;
+      if(left<=0){
+        clearInterval(lockTimerId);
+        verifyOk.disabled = false;
+        verifyMsg.textContent = '';
+        tryCount = 0;
+      }
+    },1000);
+  }
+}
+
+function pass(){
+  closeVerify();
+  started = true;
+  gate.style.display = 'none';
+  play();
+}
+
+/* ========= 事件 ========= */
+startBtn.onclick = ()=>{ openVerify(); };
+
+verifyCancel.onclick = ()=>{ closeVerify(); };
+
+verifyOk.onclick = ()=>{
+  const nameOk = ALLOWED_SET.has(normalize(verifyName.value));
+  const codeOk = normalize(verifyCode.value) === normalize(PASS);
+  if(nameOk && codeOk){
+    pass();
+  }else{
+    fail(nameOk ? '口令不对喔～' : (codeOk ? '名字不匹配～' : '名字与口令都不对呀…'));
+  }
+};
+
+// 回车提交
+[verifyName, verifyCode].forEach(inp=>{
+  inp.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){ verifyOk.click(); }
+  });
+});
+
+replay.onclick = ()=> play();
+
+/* 响应式重算（防抖） */
+let resizeTimer;
+window.addEventListener('resize', ()=>{
+  if(!started) return;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(()=> play(), 160);
+});
+</script>
+
+</body>
+</html>
